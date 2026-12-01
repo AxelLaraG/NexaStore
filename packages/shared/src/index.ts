@@ -51,3 +51,15 @@ export interface AuthUsrSessionDTO {
 	id_shop?: string | null;
 	needs_device_binding?: boolean;
 }
+
+export interface GetUserByIdResponseDTO {
+	ok: boolean;
+	message: string;
+	user?: AuthUsrSessionDTO;
+}
+
+export interface GetUsersResponseDTO {
+	ok: boolean;
+	message: string;
+	users?: AuthUsrSessionDTO[];
+}

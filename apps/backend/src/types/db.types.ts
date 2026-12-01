@@ -31,3 +31,11 @@ export interface UserLoginRow
 	> {
 	role_name: RoleName;
 }
+
+export interface UserData
+	extends Pick<
+		UserRow,
+		"id" | "id_role" | "id_status" | "is_active" | "email" | "name" | "lastn_1"
+	> {
+	role_name: RoleName;
+}

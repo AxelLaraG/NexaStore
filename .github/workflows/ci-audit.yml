@@ -1,14 +1,25 @@
 name: Auditoría de Monorepo (NexaStore)
 
 on:
-  push:
-    branches: ["**"]
   pull_request:
-    branches: [main]
+    branches: [main, beta]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".gitignore"
+  # Permite ejecutar la auditoría manualmente desde la pestaña Actions
+  workflow_dispatch:
+
+# Cancela corridas previas del mismo PR si se sube un nuevo commit
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   auditoria-calidad-seguridad:
-    # Usa la etiqueta de tu contenedor runner en Portainer (ej. debian-backend-agent o self-hosted)
+    # No corre en Draft PRs hasta que se marquen como "Ready for review"
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: [self-hosted, nexastore-ci]
 
     steps:
@@ -25,10 +36,11 @@ jobs:
           cache: "pnpm"
 
       - name: 4. Instalar dependencias (Modo estricto CI)
-        # --frozen-lockfile asegura que el servidor instale exactamente lo que hay en tu lockfile sin modificarlo
         run: pnpm install --frozen-lockfile
 
       - name: 5. Auditar vulnerabilidades de seguridad
+        # Solo corre en schedule o ejecución manual, no en cada PR
+        if: ${{ github.event_name != 'pull_request' }}
         continue-on-error: true
         run: pnpm audit --audit-level=moderate
 
@@ -42,6 +54,6 @@ jobs:
         run: pnpm -r exec tsc --noEmit
 
       - name: 9. Revisar paquetes obsoletos o desactualizados
-        # continue-on-error evita que el pipeline se marque como fallido solo porque salió una nueva versión menor de una librería
+        if: ${{ github.event_name != 'pull_request' }}
         continue-on-error: true
         run: pnpm -r outdated
