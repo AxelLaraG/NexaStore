@@ -6,6 +6,7 @@ import type {
 } from "@NexaStore/shared";
 import type { Request, Response } from "express";
 import { env } from "../../config/env.js";
+import { AppError } from "../../errors/app-error.js";
 import { createUser, loginUser } from "./auth.service.js";
 
 export async function handleCreateUser(
@@ -15,7 +16,14 @@ export async function handleCreateUser(
 	const dto = req.body as CreateUserRequestDTO;
 	const userAgent = req.headers["user-agent"] || "Unknown";
 
-	const { id_user } = await createUser(dto, userAgent);
+	if (!req.user) {
+		throw new AppError("No autenticado", 401);
+	}
+
+	const { id_user } = await createUser(dto, {
+		userAgent,
+		actorUserId: req.user.id,
+	});
 
 	res.status(201).json({
 		ok: true,

@@ -39,10 +39,9 @@ export async function getUserById(
 	id: string,
 	db: DbExecutor = pool,
 ): Promise<UserData | null> {
-	const row = await db.query<UserData>(
-		`${BASE_USER_QUERY} WHERE u.id = $1`,
-        [id],
-	);
+	const row = await db.query<UserData>(`${BASE_USER_QUERY} WHERE u.id = $1`, [
+		id,
+	]);
 	return row.rows[0] ?? null;
 }
 
@@ -59,10 +58,7 @@ export async function getUsers(
 	};
 
 	if (filters.email !== undefined) {
-		addCondition(
-			"LOWER(u.email) = $?",
-			filters.email.trim().toLowerCase(),
-		);
+		addCondition("LOWER(u.email) = $?", filters.email.trim().toLowerCase());
 	}
 	if (filters.phone_num !== undefined) {
 		addCondition("u.phone_num = $?", filters.phone_num.trim());
@@ -82,10 +78,7 @@ export async function getUsers(
 	}
 
 	if (filters.role_name !== undefined) {
-		addCondition(
-			"LOWER(r.role) = $?",
-			filters.role_name.trim().toLowerCase(),
-		);
+		addCondition("LOWER(r.role) = $?", filters.role_name.trim().toLowerCase());
 	}
 
 	if (filters.id_status !== undefined) {
@@ -149,10 +142,10 @@ export async function updateUserStatus(
 	status: number,
 	db: DbExecutor = pool,
 ): Promise<boolean> {
-	const res = await db.query("UPDATE core.users SET id_status = $2 WHERE id = $1", [
-		id,
-		status,
-	]);
+	const res = await db.query(
+		"UPDATE core.users SET id_status = $2 WHERE id = $1",
+		[id, status],
+	);
 	return (res.rowCount ?? 0) > 0;
 }
 
@@ -161,10 +154,10 @@ export async function updateUserActive(
 	isActive: boolean,
 	db: DbExecutor = pool,
 ): Promise<boolean> {
-	const res = await db.query("UPDATE core.users SET is_active = $2 WHERE id = $1", [
-		id,
-		isActive,
-	]);
+	const res = await db.query(
+		"UPDATE core.users SET is_active = $2 WHERE id = $1",
+		[id, isActive],
+	);
 	return (res.rowCount ?? 0) > 0;
 }
 
@@ -173,10 +166,10 @@ export async function updatePassword(
 	hashedPassword: string,
 	db: DbExecutor = pool,
 ): Promise<boolean> {
-	const res = await db.query("UPDATE core.users SET password = $2 WHERE id = $1", [
-		id,
-		hashedPassword,
-	]);
+	const res = await db.query(
+		"UPDATE core.users SET password = $2 WHERE id = $1",
+		[id, hashedPassword],
+	);
 	return (res.rowCount ?? 0) > 0;
 }
 
@@ -185,9 +178,12 @@ export async function updateEmail(
 	email: string,
 	db: DbExecutor = pool,
 ): Promise<boolean> {
-	const res = await db.query("UPDATE core.users SET email = $2 WHERE id = $1", [id, email.trim().toLowerCase()]);
+	const res = await db.query("UPDATE core.users SET email = $2 WHERE id = $1", [
+		id,
+		email.trim().toLowerCase(),
+	]);
 
-    return (res.rowCount ?? 0) > 0;
+	return (res.rowCount ?? 0) > 0;
 }
 
 export async function updateRole(
@@ -195,12 +191,12 @@ export async function updateRole(
 	roleId: number,
 	db: DbExecutor = pool,
 ): Promise<boolean> {
-	const res = await db.query("UPDATE core.users SET id_role = $2 WHERE id = $1", [
-		id,
-		roleId,
-	]);
+	const res = await db.query(
+		"UPDATE core.users SET id_role = $2 WHERE id = $1",
+		[id, roleId],
+	);
 
-    return (res.rowCount ?? 0) > 0;
+	return (res.rowCount ?? 0) > 0;
 }
 
 export async function updateUser(
@@ -217,8 +213,10 @@ export async function updateUser(
 	};
 
 	if (userData.name !== undefined) addField("name", userData.name.trim());
-	if (userData.lastn_1 !== undefined) addField("lastn_1", userData.lastn_1.trim());
-	if (userData.lastn_2 !== undefined) addField("lastn_2", userData.lastn_2?.trim() || null);
+	if (userData.lastn_1 !== undefined)
+		addField("lastn_1", userData.lastn_1.trim());
+	if (userData.lastn_2 !== undefined)
+		addField("lastn_2", userData.lastn_2?.trim() || null);
 	if (userData.phone_num !== undefined)
 		addField("phone_num", userData.phone_num?.trim() || null);
 	if (userData.prof_pic !== undefined) addField("prof_pic", userData.prof_pic);

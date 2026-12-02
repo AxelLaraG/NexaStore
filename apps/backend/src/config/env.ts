@@ -15,7 +15,7 @@ export function requireNumberEnv(name: string): number {
 	const parsed = Number(raw);
 	if (Number.isNaN(parsed)) {
 		throw new Error(
-			`Environment variable ${name} must be a valid number, recived: "${raw}"`,
+			`Environment variable ${name} must be a valid number, received: "${raw}"`,
 		);
 	}
 	return parsed;

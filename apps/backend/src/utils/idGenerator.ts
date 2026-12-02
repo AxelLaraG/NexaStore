@@ -1,15 +1,23 @@
-let counter = 10;
+let lastTimeStamp = 0;
+let sequence = 0;
 
 export function generateCalculateID(): string {
-	const now = new Date();
-	const yyyy = now.getFullYear().toString();
-	const mm = String(now.getMonth() + 1).padStart(2, "0");
-	const dd = String(now.getDate()).padStart(2, "0");
-	const hh = String(now.getHours()).padStart(2, "0");
-	const min = String(now.getMinutes()).padStart(2, "0");
-	const ss = String(now.getSeconds()).padStart(2, "0");
+	let now = Date.now();
 
-	counter = counter >= 99 ? 10 : counter + 1;
+	if (now === lastTimeStamp) {
+		sequence += 1;
+		if (sequence > 9999) {
+			while (now <= lastTimeStamp) {
+				now = Date.now();
+			}
+			sequence = 0;
+		}
+	} else {
+		sequence = 0;
+	}
 
-	return `${yyyy}${mm}${dd}${hh}${min}${ss}${counter}`;
+	lastTimeStamp = now;
+	const seq = String(sequence).padStart(4, "0");
+
+	return `${now}${seq}`;
 }

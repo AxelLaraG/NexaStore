@@ -25,6 +25,7 @@ import {
 	insertUser,
 	updateLastAccess,
 } from "./auth.repository.js";
+import type { JwtSessionPayload } from "./auth.types.js";
 
 interface UserLoginContext {
 	id_corp: string | null;
@@ -34,7 +35,10 @@ interface UserLoginContext {
 
 export async function createUser(
 	dto: CreateUserRequestDTO,
-	userAgent: string,
+	context: {
+		userAgent: string;
+		actorUserId?: string;
+	},
 ): Promise<{ id_user: string }> {
 	if (await existsUserByEmail(dto.email)) {
 		throw new AppError("El correo ya está en uso.", 400);
@@ -101,10 +105,10 @@ export async function createUser(
 
 		await createAuditLog(
 			{
-				userId: newUserId,
+				userId: context.actorUserId ?? newUserId,
 				tableName: "core.USERS",
 				transactionType: "INSERT",
-				userAgent: userAgent,
+				userAgent: context.userAgent,
 			},
 			client,
 		);
@@ -226,7 +230,14 @@ export async function loginUser(
 		needs_device_binding: needs_device_binding ? needs_device_binding : false,
 	};
 
-	const token = jwt.sign(sessionUser, env.jwtSecret, {
+	const jwtPayload: JwtSessionPayload = {
+		id: user.id,
+		id_corp: id_corp ?? null,
+		id_shop: id_shop ?? null,
+		needs_device_binding,
+	};
+
+	const token = jwt.sign(jwtPayload, env.jwtSecret, {
 		expiresIn: "12h",
 	});
 
